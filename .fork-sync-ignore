@@ -158,6 +158,7 @@ f34ac1b  already applied as 30e2aa4 (pin actions to a specific hash)
 # The coordinator.py change wraps GoogleProvider/TasksExtension/AuditMiddleware (none of which we ship) and
 # removes the ensure_subscriptions_listen shim from 80e9246 (security-blocked, never taken); the test file and
 # README hunks also target code/docs we don't have. Hand-ported the parts that apply: fastmcp pin is now
-# >=4.2.5,<5 and the Dockerfile sets FASTMCP_ENABLE_SUBSCRIPTIONS_LISTEN=false (fastmcp's native setting).
-f49039feb961b57771b0338fad7720e6713d9d27 # hand-ported: fastmcp pin + listen default-off via Dockerfile ENV
-c4fd32e  merge commit for upstream PR #152 - audit hygiene
+# >=4.2.5,<5 (requires-python >=3.11, as upstream), and ads_mcp/__init__.py defaults
+# FASTMCP_ENABLE_SUBSCRIPTIONS_LISTEN=false (fastmcp's native setting), guarded by tests/pm_listen_default_test.py.
+f49039feb961b57771b0338fad7720e6713d9d27 # hand-ported: fastmcp pin + listen default-off in ads_mcp/__init__.py
+c4fd32e  merge commit for upstream PR #152 (= f49039f above) - hand-ported, see above
