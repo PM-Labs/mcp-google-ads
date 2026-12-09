@@ -20,6 +20,14 @@ RUN python -m unittest tests.pm_static_auth_test
 
 ENV PORT=8080
 ENV BACKEND_PORT=8081
+# fastmcp >=4.2 registers the MCP 2026 `subscriptions/listen` handler by default.
+# Our tool catalog is static and never publishes change notifications, so the
+# idle SSE streams are pure overhead through oauth-proxy.js. Mirrors upstream
+# f49039f's default-off behaviour without its coordinator.py wrapper (which is
+# built around the GoogleProvider/audit code we don't ship). Override with
+# `-e FASTMCP_ENABLE_SUBSCRIPTIONS_LISTEN=true` for an older go-sdk client that
+# 404s on subscriptions/listen during tool loading.
+ENV FASTMCP_ENABLE_SUBSCRIPTIONS_LISTEN=false
 EXPOSE 8080
 
 RUN chmod +x start.sh
