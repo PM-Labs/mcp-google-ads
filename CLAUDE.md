@@ -72,6 +72,20 @@ build (and `sync.sh` rolls back) instead of deploying. Upstream also ships a
 the guard silently. If upstream renames `_create_credentials()`, update the
 test rather than deleting it (every sync rolls back until you do).
 
+## `subscriptions/listen` is off by default — keep it that way through syncs
+
+fastmcp >=4.2 registers the MCP 2026 `subscriptions/listen` handler by default.
+Our tool catalog is static and never publishes change notifications, so
+`ads_mcp/__init__.py` defaults `FASTMCP_ENABLE_SUBSCRIPTIONS_LISTEN` to `false`
+(our port of upstream `f49039f`, whose `coordinator.py` wrapper targets the
+GoogleProvider/audit code we don't ship — see `.fork-sync-ignore`). Set the env
+var to `true` to opt back in (e.g. an older go-sdk client that 404s on
+`subscriptions/listen` while loading tools).
+
+`ads_mcp/__init__.py` is an upstream file: when resolving a conflict there, keep
+the PM-Labs block. The Dockerfile runs `tests.pm_listen_default_test` next to
+`pm_static_auth_test` — keep that step too.
+
 Consequence: every write tool's success depends on the Google Ads access role
 of that one identity on MCC `1062239797`. If it holds `READ_ONLY`, all reads
 succeed and **all ~20 mutating tools fail** with
@@ -191,6 +205,8 @@ the campaign uses the account defaults, CAMPAIGN = its own goals).
 - **fastmcp 3.3.1 breaking changes:** import from `fastmcp`, not
   `mcp.server.fastmcp`; `host`/`port` moved off the `FastMCP()` constructor onto
   `mcp.run()`.
+- **fastmcp is pinned `>=4.2.5,<5`** (needs Python 3.11+, so `requires-python`
+  is `>=3.11`). Docker builds have no lockfile and take the latest 4.x.
 - **Node oauth-proxy sidecar** (port 8080) starts the Python backend on 8081 via
   `start.sh`. Both must be healthy for the MCP to answer.
 
